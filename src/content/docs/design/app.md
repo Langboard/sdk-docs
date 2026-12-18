@@ -10,7 +10,11 @@ This describes intended behavior. Example interfaces may change. For runnable co
 Start with one `app.ts`. Return a host-rendered result without running a server. Add a panel for editing or an external service when an integration needs a separate backend.
 
 ```ts
+import { defineApp } from '@langboard/app';
+
 export default defineApp({
+  id: 'hello',
+  sdk: { min: 1, target: 1 },
   async run(ctx) {
     const card = await ctx.cards.current();
     return { text: "Hello, " + (card.title || "World") + "!" };
@@ -33,4 +37,4 @@ Existing definitions and panels keep versioned adapters. Official apps and third
 | Import records nightly | An organization job with a scoped grant |
 | Reuse another app | A [capability call](../interop/) |
 
-Try the [interactive simulator](../../guide/lab/).
+Try the [interactive SDK lab](../../guide/lab/).

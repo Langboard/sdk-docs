@@ -10,7 +10,11 @@ description: "웹과 데스크톱, 폐쇄망에서 같은 앱 정의를 사용�
 `app.ts` 한 파일에서 시작합니다. 간단한 명령은 별도 서버 없이 호스트가 결과를 표시합니다. 편집 화면이 필요할 때 패널을 추가하고 별도 백엔드가 필요한 작업에는 외부 서비스를 연결합니다.
 
 ```ts
+import { defineApp } from '@langboard/app';
+
 export default defineApp({
+  id: 'hello',
+  sdk: { min: 1, target: 1 },
   async run(ctx) {
     const card = await ctx.cards.current();
     return { text: "Hello, " + (card.title || "World") + "!" };

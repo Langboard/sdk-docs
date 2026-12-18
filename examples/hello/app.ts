@@ -3,7 +3,7 @@ import { connectPanel } from '@langboard/app-panel';
 export function start(expectedHostOrigin: string, form: HTMLFormElement) {
   const field = form.querySelector('input')!;
   const greeting = form.querySelector('output')!;
-  const load = form.querySelector('button[type=button]')!;
+  const load = form.querySelector<HTMLButtonElement>('button[type=button]')!;
   const result = form.querySelector('small')!;
 
   return connectPanel({

@@ -39,12 +39,18 @@ for (const ko of [false, true]) {
     await expect(page.locator('pre').first()).toContainText('npm ci');
     expect(errors).toEqual([]);
   });
-  test(lang + 'simulated isolation, denial and missing provider', async ({page}) => {
+  test(lang + 'SDK isolation, denial and missing provider', async ({page}) => {
     await page.goto('./'+lang+'guide/lab/');
-    const el = page.locator('.mock');
+    const el = page.locator('.sdk-lab');
     const run = () => el.locator('button').click();
     await run();
     await expect(el.locator('code')).toContainText('Hello, World!');
+    await expect(el.locator('code')).toContainText('"revision":1');
+    await run();
+    await expect(el.locator('code')).toContainText('"revision":2');
+    await el.locator('summary').click();
+    await expect(el.locator('pre')).toContainText('cards.read');
+    await expect(el.locator('pre')).toContainText('text.greet');
     await el.locator('select').selectOption('B');
     await expect(el.locator('code')).toContainText('{}');
     await run();
