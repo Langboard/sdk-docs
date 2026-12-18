@@ -42,6 +42,8 @@ for (const ko of [false, true]) {
   test(lang + 'SDK isolation, denial and missing provider', async ({page}) => {
     await page.goto('./'+lang+'guide/lab/');
     const el = page.locator('.sdk-lab');
+    await expect(page.locator('main')).toContainText('0.1.0-alpha.2');
+    await expect(page.locator('pre').last()).toContainText('watchCardData');
     const run = () => el.locator('button').click();
     await run();
     await expect(el.locator('code')).toContainText('Hello, World!');
