@@ -1,0 +1,60 @@
+---
+title: Langboard SDK architecture
+description: Follow one app from its declaration to the host, permissions, live collaboration and offline distribution.
+sidebar:
+  label: Architecture and availability
+---
+import Architecture from '../../../components/Architecture.astro';
+
+Start with a command that greets the current card by title. Add a panel when someone needs to edit the greeting. Connect storage and subscriptions when teammates need to see it. A server worker can refresh it every morning. This division of responsibilities lets organizations build small apps **without maintaining a server per app or modifying Langboard for each integration**.
+
+## What can I run today?
+
+| Surface | What you can verify |
+| --- | --- |
+| Panel SDK 0.2.7 | [Hello World](../../guide/start/) uses the packaged client and host bridge to exchange requests and restore state. The resources and consent decisions are examples. |
+| Unified SDK 0.1.0-alpha.2 | The [app lab](../../guide/lab/) runs declaration analysis, capability selection, provider calls, memory storage and subscription disposal with the actual package. Its host runs trusted examples only. |
+| Server integration preview | [Publishing a card greeting](../../guide/connect/) requires Python SDK 0.2.45rc18 and a host implementing the operation. Check your installation first. |
+| Target architecture | Managed upstream API reads, persistent namespaces across major object types, legacy adapters and independent runtime adoption require host support. Availability varies by deployment. |
+
+## Execution path
+
+<Architecture />
+
+The **app** defines the business behavior. The **shared runtime** matches capabilities, routes calls and manages resources. The **host** binds the current identity, surface and device. The **server** checks authorization and revisions before committing a change. In the offline lab a memory host stands in for parts of that server.
+
+## From a card edit to a teammate’s screen
+
+1. **Build.** Derive required and optional capabilities from [one definition](../app/). Review the generated manifest. Use the same app package for web and desktop.
+2. **Install.** The organization manages the installation and version. A board chooses allowed operations and resources. Installation alone grants no organization-wide card access.
+3. **Run.** A user opens a card. The host opens a [panel session](../runtime/) independently of the app and exposes the currently authorized card. Device features such as capture are optional.
+4. **Save.** Reference the original card for its title. Write the draft greeting to [private app data](../data/) with a revision condition. Explicitly separate fields intended for other apps from those intended for human readers.
+5. **Synchronize.** After commit, the existing Phoenix channel carries a [change notification](../collaboration/). The teammate’s host reads again with current permissions. Disconnect or revocation clears the old view.
+6. **Close.** Release the view and its subscriptions. Tomorrow’s [organization job](../automation/) uses its own grant and scheduled occurrence. It can run with the browser and desktop client closed.
+
+## Who owns each change?
+
+The platform design holds official apps such as Tweezer to the same public SDK and API contracts as third-party apps. A capture app owns its selection and annotation rules. Image input, permission checks and cancellation are candidates for reusable contracts. An app name grants no privileges. Apps do not connect directly to internal databases or private sockets.
+
+| Change | Owner |
+| --- | --- |
+| Greeting format, capture annotations or provider response interpretation | Individual app |
+| [Provider discovery](../interop/), types, validation and subscription lifetimes | SDK and shared runtime |
+| Login, credential custody, native permissions and [upstream connection policy](../connections/) | Host and server |
+| Access checks, atomic storage, events and scheduling | Existing API server, Phoenix, scheduler and workers |
+| Runtime versions and rollback readiness | [Cloud or offline operator](../releases/) |
+
+When a public API already supports an operation, add a reusable SDK method with tests. If a new access check or storage operation is needed, extend the server contract first. Keep existing service boundaries and version negotiation. Disable unsupported operations on older hosts.
+
+## Performance and maintenance
+
+The host should load an app on first use and create a panel only when a view is needed. Share subscriptions within the same authorization scope over the existing Elixir and Phoenix connection. Release them when the last listener leaves. Keeping reconnection, synchronization and scheduled retries in one place reduces both connections and code to maintain.
+
+On the same board, compare cold and warm command latency, retained subscriptions and memory after repeated panel opens and closes, and bytes fetched on reconnect. Measure worker queue time separately from computation. Benchmark free-threaded Python only for CPU-bound steps with compatible dependencies. For network-bound tasks, reduce redundant requests first.
+
+## Choose a starting point
+
+- **Internal tool** — [Start with one file](../app/). Add a panel or connection only when the workflow needs it.
+- **Existing panel** — Check the [session API](../../guide/session/) and supported requests. You can keep the existing panel while adopting other features.
+- **Forms across boards** — Use live references for work objects and pin form versions. Decide which references may advance in [references and app calls](../interop/).
+- **Isolated network** — Check [runtime compatibility](../releases/) and [data recovery](../migrations/) independently. Replacing an executable leaves newly written records in place.

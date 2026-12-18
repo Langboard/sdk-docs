@@ -1,0 +1,35 @@
+---
+const ko = Astro.currentLocale === 'ko';
+const rows = ko ? [
+  ['앱', 'app.ts', '명령 · 선택적 패널 · 기존 앱 어댑터', 'app'],
+  ['공용 SDK', '런타임', '기능 협상 · 호출 중개 · 상태와 구독 관리', 'runtime'],
+  ['호스트', '웹 · 데스크톱', '로그인 세션 · 격리된 화면 · 선택적 네이티브 브리지', 'connections'],
+  ['서버', '공개 API', '조직 · 보드 · 객체 권한 재검사와 저장', 'data'],
+] : [
+  ['App', 'app.ts', 'Command · optional panel · existing app adapter', 'app'],
+  ['SDK', 'Shared runtime', 'Capability checks · routing · lifetimes', 'runtime'],
+  ['Host', 'Web or desktop', 'Session · isolated surface · optional native bridge', 'connections'],
+  ['Server', 'Public API', 'Recheck organization, board and object rights · commit', 'data'],
+];
+---
+<figure class="flow" aria-label={ko?'앱 실행과 변경 통지 경로':'App execution and notification paths'}>
+  {rows.map(([section,title,body,path],i)=><a href={'../'+path+'/'}>
+    <span>{'0'+(i+1)} · {section}</span><strong>{title}</strong><small>{body}</small>
+  </a>)}
+  <div>
+    <a href="../collaboration/"><strong>↥ Phoenix</strong><small>{ko?'변경 알림 → 권한 확인 후 재조회':'Notify → authorize and read again'}</small></a>
+    <a href="../automation/"><strong>↳ {ko?'스케줄러 · 워커':'Scheduler · worker'}</strong><small>{ko?'조직 권한으로 예약 실행':'Run under an organization grant'}</small></a>
+  </div>
+  <figcaption>{ko?'대화형 요청은 위에서 아래로 읽으세요. 아래 두 경로는 서버에서 독립적으로 출발합니다. 각 항목을 누르면 상세 설계로 이동합니다.':'Follow interactive requests from top to bottom. The two paths below start independently on the server. Select any step to open its guide.'}</figcaption>
+</figure>
+<style>
+.flow{display:grid;gap:.5rem;margin-inline:0}
+.flow :is(a,div,span,strong,small,figcaption){margin:0;min-width:0}
+.flow a{display:grid;align-items:center;gap:.45rem 1rem;grid-template-columns:7rem minmax(8rem,1fr) 2fr;padding:.8rem 1rem;border:1px solid var(--sl-color-gray-5);border-radius:.6rem;text-decoration:none;background:var(--sl-color-bg-nav);color:var(--sl-color-white)}
+.flow a:is(:hover,:focus-visible){border-color:var(--sl-color-accent);background:var(--sl-color-accent-low)}
+.flow span{color:var(--sl-color-accent-high);font:600 .8rem var(--sl-font-mono)}
+.flow div{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.flow div a{grid-template-columns:1fr;border-inline-start:3px solid var(--sl-color-accent)}
+.flow :is(figcaption,small){color:var(--sl-color-gray-2);font-size:.88rem;line-height:1.5}
+@media(max-width:48rem){.flow a,.flow div{grid-template-columns:1fr}}
+</style>
