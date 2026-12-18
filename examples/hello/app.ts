@@ -15,6 +15,7 @@ export function start(expectedHostOrigin: string, form: HTMLFormElement) {
       field.value = typeof name === 'string' ? name : 'World';
       const greet = () => { greeting.textContent = `Hello, ${field.value.trim() || 'World'}!`; };
       greet();
+      form.querySelector('[data-close]')?.addEventListener('click', () => session.close(), { signal });
       form.addEventListener('submit', event => {
         event.preventDefault();
         greet();

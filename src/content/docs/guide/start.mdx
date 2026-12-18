@@ -11,7 +11,8 @@ import source from '../../../../examples/hello/app.ts?raw';
 1. Replace **World** with **Ada** and press **Run**. Look for **Hello, Ada!**
 2. Wait for **Saved in this tab**. Choose **Reopen panel**. A new frame receives the previous name.
 3. Choose **Read resources**. The demo host initially refuses the request. Enable **Allow demo resource reads** and try again. You should see **2 resources**.
-4. **Reset** clears the name and revokes the demo permission.
+4. Switch the site theme. The host updates the live panel through `updateDesign`. Choose **Close**, then **Reopen panel**. The host uses `PanelStateCache` to recover your greeting.
+5. **Reset** clears the name and revokes the demo permission.
 
 <Playground />
 
@@ -47,6 +48,7 @@ npm install --save-exact https://raw.githubusercontent.com/Langboard/langboard/d
   <button>Run</button>
   <button type="button">Read resources</button>
   <small></small>
+  <button type="button" data-close>Close</button>
 </form>
 <script type="module">
   import { start } from './app.js';

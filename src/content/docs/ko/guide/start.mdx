@@ -11,7 +11,8 @@ import source from '../../../../../examples/hello/app.ts?raw';
 1. **World**를 **Ada**로 바꾸고 **실행**을 누르세요. **Hello, Ada!**가 표시됩니다.
 2. **이 탭에 저장됨**이 뜨면 **패널 다시 열기**를 누르세요. 새 프레임이 이전 이름을 복원합니다.
 3. **리소스 읽기**를 누르세요. 처음에는 호스트가 거부합니다. **모의 리소스 읽기 허용**을 체크하고 다시 누르면 **리소스 2개**가 표시됩니다.
-4. **초기화**를 누르면 이름과 모의 권한이 초기 상태로 돌아갑니다.
+4. 사이트 테마를 바꾸면 `updateDesign`이 열린 패널에 적용됩니다. **닫기**를 누르고 **패널 다시 열기**를 선택하세요. 호스트가 `PanelStateCache`에서 인사말을 복원합니다.
+5. **초기화**를 누르면 이름과 모의 권한이 초기 상태로 돌아갑니다.
 
 <Playground />
 
@@ -47,6 +48,7 @@ npm install --save-exact https://raw.githubusercontent.com/Langboard/langboard/d
   <button>실행</button>
   <button type="button">리소스 읽기</button>
   <small></small>
+  <button type="button" data-close>닫기</button>
 </form>
 <script type="module">
   import { start } from './app.js';

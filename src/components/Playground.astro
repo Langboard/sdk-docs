@@ -7,22 +7,22 @@ const { outputFiles } = await build({
 });
 const panel = `<!doctype html><html lang="${ko ? 'ko' : 'en'}"><meta charset="utf-8">
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#211740}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:hsl(var(--foreground, 254 40% 18%));background:hsl(var(--background, 250 100% 98%))}
 form{display:flex;flex-wrap:wrap;gap:8px;padding:4px}
 label{font-size:14px;width:100%}
 output{display:block;width:100%;font-weight:700;font-size:1.5rem;overflow-wrap:anywhere;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 input,button{font:inherit;border-radius:8px;padding:.6rem}
-input{flex:1;min-width:4em;width:6em;color:inherit;border:1px solid #afa5ce}
-button{background:#6039d4;color:white;border:0;cursor:pointer}
+input{flex:1;min-width:4em;width:6em;color:inherit;background:transparent;border:1px solid #afa5ce}
+button{background:hsl(var(--primary, 255 64% 52%));color:white;border:0;cursor:pointer}
 button[type=button]{background:#e5dcff;color:#39266a;font-size:14px}
-.row{width:100%;display:flex;align-items:center;gap:.6rem}
+.row{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}.row button:last-child{margin-left:auto;background:transparent;color:inherit;text-decoration:underline}
 </style>
 <form>
 <output aria-live="polite">…</output>
 <label for="name">${ko?'이름':'Name'}</label>
 <input id="name" maxlength="36" autocomplete="off">
 <button>${ko?'실행':'Run'}</button>
-<div class="row"><button type="button">${ko?'리소스 읽기':'Read resources'}</button><small aria-live="polite"></small></div>
+<div class="row"><button type="button">${ko?'리소스 읽기':'Read resources'}</button><small aria-live="polite"></small><button type="button" data-close>${ko?'닫기':'Close'}</button></div>
 </form>
 <script>${outputFiles[0].text.replaceAll('</script', '<\\/script')}
 Hello.start(__EXACT_HOST_ORIGIN__,document.querySelector('form'))
@@ -36,16 +36,30 @@ Hello.start(__EXACT_HOST_ORIGIN__,document.querySelector('form'))
   <button class="clear">{ko?'초기화':'Reset'}</button>
 </section>
 <script>
-  import { createPanelHost, type PanelState } from '@langboard/app-panel';
+  import { createPanelHost, PanelStateCache, type PanelHostDispose, type PanelAppearance } from '@langboard/app-panel';
   for (const lab of document.querySelectorAll<HTMLElement>('.lab')) {
     const ko = lab.dataset.ko === 'yes';
     const status = lab.querySelector<HTMLElement>('[role=status]')!;
     const reopen = lab.querySelector<HTMLButtonElement>('.reopen')!;
     const slot = lab.querySelector<HTMLElement>('.slot')!;
-    let state: PanelState | null = null;
-    let dispose: (() => void) | undefined;
+    const cache = new PanelStateCache();
+    const context = { project_uid: 'demo', app_key: 'hello', app_version: '1', language: ko?'ko':'en' };
+    const key = JSON.stringify(['visitor', context.project_uid, context.app_key, context.app_version]);
+    let dispose: PanelHostDispose | undefined;
+    function appearance(): PanelAppearance {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      return { mode: dark ? 'dark' : 'light', tokens: {
+        '--background': dark ? '235 20% 15%' : '250 100% 98%',
+        '--foreground': dark ? '250 80% 96%' : '254 40% 18%',
+        '--primary': dark ? '259 58% 56%' : '255 64% 52%',
+      }};
+    }
+    const theme = new MutationObserver(() => dispose?.updateDesign(appearance()));
+    const sync = () => theme.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    sync();
     function show() {
       dispose?.();
+      const state = cache.get(key);
       reopen.disabled = true;
       status.textContent = ko ? '연결 중' : 'Connecting';
       const frame = document.createElement('iframe');
@@ -56,7 +70,12 @@ Hello.start(__EXACT_HOST_ORIGIN__,document.querySelector('form'))
         if (!frame.isConnected) return;
         dispose = createPanelHost({
           frame, state,
-          context: { project_uid: 'demo', app_key: 'hello', app_version: '1', language: ko?'ko':'en' },
+          context, design: appearance(),
+          onClose() {
+            dispose = undefined;
+            slot.replaceChildren();
+            status.textContent = ko ? '닫힘' : 'Closed';
+          },
           onRequest(operation) {
             if (operation !== 'resources.list' || !lab.querySelector('input')!.checked) {
               throw new Error('Read not granted');
@@ -67,7 +86,7 @@ Hello.start(__EXACT_HOST_ORIGIN__,document.querySelector('form'))
             status.textContent = state ? (ko?'복원됨':'Restored') : (ko?'준비됨':'Ready');
             reopen.disabled = false;
           },
-          onState(next) { state = next; status.textContent = ko?'이 탭에 저장됨':'Saved in this tab'; },
+          onState(next) { cache.set(key, next); status.textContent = ko?'이 탭에 저장됨':'Saved in this tab'; },
           onError() { status.textContent = ko?'초기화로 재시도':'Reset to retry'; },
         });
       };
@@ -75,9 +94,9 @@ Hello.start(__EXACT_HOST_ORIGIN__,document.querySelector('form'))
       slot.replaceChildren(frame);
     }
     reopen.onclick = show;
-    lab.querySelector('button.clear')!.addEventListener('click', () => { state = null; lab.querySelector('input')!.checked = false; show(); });
-    window.addEventListener('pagehide', () => dispose?.());
-    window.addEventListener('pageshow', e => { if (e.persisted) show(); });
+    lab.querySelector('button.clear')!.addEventListener('click', () => { cache.clear(); lab.querySelector('input')!.checked = false; show(); });
+    window.addEventListener('pagehide', () => { theme.disconnect(); dispose?.(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) { sync(); show(); } });
     show();
   }
 </script>
@@ -85,9 +104,9 @@ Hello.start(__EXACT_HOST_ORIGIN__,document.querySelector('form'))
 .lab{border:1px solid var(--sl-color-gray-5);padding:1rem;border-radius:1rem;background:var(--sl-color-bg-nav)}
 .bar{display:flex;align-items:center;justify-content:space-between;font-size:.9rem;gap:.5rem}
 .bar span{margin:0;color:var(--sl-color-accent-high)}
-.slot{margin:.8rem 0;background:#f6f4ff;border-radius:.65rem;padding:.7rem}
-.slot :global(iframe){width:100%;display:block;height:178px;border:0}
+.slot{margin:.8rem 0;background:var(--sl-color-accent-low);border-radius:.65rem;padding:.7rem}
+.slot:empty{display:none}.slot :global(iframe){width:100%;display:block;height:178px;border:0}
 .lab label{display:block;font-size:.9rem;margin:.7rem 0}.lab input{accent-color:#6039d4}.lab button{font:inherit;font-size:.9rem;padding:.4rem .9rem;border-radius:2rem;margin:0 .3rem 0 0;background:transparent;color:var(--sl-color-text);border:1px solid var(--sl-color-gray-4);cursor:pointer}
 .lab button:hover{background:var(--sl-color-accent-low)}
-@media(max-width:420px){.slot :global(iframe){height:190px}}
+@media(max-width:420px){.slot :global(iframe){height:215px}}
 </style>

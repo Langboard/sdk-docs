@@ -13,14 +13,24 @@ for (const ko of [false, true]) {
     await panel.locator('input').fill('Ada');
     await panel.locator('button').first().click();
     await expect(page.locator('.lab [role=status]')).toHaveText(ko?'이 탭에 저장됨':'Saved in this tab');
+    await panel.locator('[data-close]').click();
+    await expect(page.locator('iframe')).toHaveCount(0);
     await page.locator('.reopen').click();
     await expect(page.locator('.lab [role=status]')).toHaveText(ko?'복원됨':'Restored');
     await expect(panel.locator('output')).toHaveText('Hello, Ada!');
-    await panel.locator('button').last().click();
+    await panel.locator('button').nth(1).click();
     await expect(panel.locator('small')).toHaveText(ko?'읽기 불가':'Read unavailable');
     await page.locator('.lab input').check();
-    await panel.locator('button').last().click();
+    await panel.locator('button').nth(1).click();
     await expect(panel.locator('small')).toContainText('2');
+    if (!ko) {
+      const theme = page.locator('starlight-theme-select select').first();
+      await theme.selectOption('dark');
+      await expect(panel.locator('html')).toHaveClass(/dark/);
+      await theme.selectOption('light');
+      await expect(panel.locator('html')).not.toHaveClass(/dark/);
+      await expect(panel.locator('output')).toHaveText('Hello, Ada!');
+    }
     await page.locator('.clear').click();
     await expect(panel.locator('output')).toHaveText('Hello, World!');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
