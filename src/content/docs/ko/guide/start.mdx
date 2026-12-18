@@ -1,0 +1,60 @@
+---
+title: Hello World 패널 만들기
+description: 격리된 프레임에서 0.2.7 패널 클라이언트를 실행하고 첫 앱을 수정합니다.
+---
+import { Code } from '@astrojs/starlight/components';
+import Playground from '../../../../components/Playground.astro';
+import source from '../../../../../examples/hello/app.ts?raw';
+
+## 브라우저에서 실행하기
+
+1. **World**를 **Ada**로 바꾸고 **실행**을 누르세요. **Hello, Ada!**가 표시됩니다.
+2. **이 탭에 저장됨**이 뜨면 **패널 다시 열기**를 누르세요. 새 프레임이 이전 이름을 복원합니다.
+3. **리소스 읽기**를 누르세요. 처음에는 호스트가 거부합니다. **모의 리소스 읽기 허용**을 체크하고 다시 누르면 **리소스 2개**가 표시됩니다.
+4. **초기화**를 누르면 이름과 모의 권한이 초기 상태로 돌아갑니다.
+
+<Playground />
+
+실제 0.2.7 패널 클라이언트와 호스트 브리지를 사용합니다. 리소스는 연습용입니다. 입력값은 새로고침할 때까지 메모리에만 남습니다. 계정이나 실제 보드는 필요 없습니다.
+
+## 내 컴퓨터에서 수정하기
+
+Node.js 24와 Git, npm을 준비하세요. 잠금 파일이 [공개 패키지](https://github.com/Langboard/langboard/tree/dc8cc1d5e70cc451cc93d481ba2491fed0b59762/src/sdk/vendor) 버전을 고정합니다.
+
+```sh
+git clone https://github.com/Langboard/sdk-docs.git
+cd sdk-docs
+npm ci
+npm run dev
+```
+
+로컬 서버의 `/sdk-docs/ko/guide/start/`로 이동하세요. 아래 파일의 **Hello**를 **Welcome**으로 바꾸세요. 개발 서버를 재시작하고 새로고침하면 코드와 실행 결과가 함께 바뀝니다.
+
+<Code code={source} lang="ts" title="examples/hello/app.ts" />
+
+## 내 호스트에 연결하기
+
+위 파일을 브라우저 프로젝트에 복사하세요. 같은 패널 패키지를 설치하고 브라우저용 자바스크립트로 번들링하세요.
+
+```sh
+npm install --save-exact https://raw.githubusercontent.com/Langboard/langboard/dc8cc1d5e70cc451cc93d481ba2491fed0b59762/src/sdk/vendor/langboard-app-panel-0.2.7.tgz
+```
+
+```html
+<form>
+  <output></output>
+  <label>이름 <input maxlength="36"></label>
+  <button>실행</button>
+  <button type="button">리소스 읽기</button>
+  <small></small>
+</form>
+<script type="module">
+  import { start } from './app.js';
+  start('https://board.example', document.querySelector('form'))
+    .catch(() => document.body.textContent = '랭보드에서 패널을 여세요.');
+</script>
+```
+
+예시 주소를 신뢰하는 보드의 정확한 출처로 교체하세요. 기본 포트와 다르면 포트까지 넣고 경로와 마지막 슬래시는 빼세요. 독립 탭에는 초기 연결을 보내는 부모가 없습니다. [연습용 호스트](https://github.com/Langboard/sdk-docs/blob/main/src/components/Playground.astro)를 확인하거나 [보드에 연결](../connect/)하세요.
+
+**다음 단계** · [세션 API](../session/)와 [통합 앱 실험실](../lab/)을 살펴보세요.

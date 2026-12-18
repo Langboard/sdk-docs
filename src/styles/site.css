@@ -1,0 +1,16 @@
+:root {
+  --sl-color-accent-low: #2c2056;
+  --sl-color-accent: #9574ff;
+  --sl-color-accent-high: #d7cbff;
+  --sl-content-width: 48rem;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #ede9ff;
+  --sl-color-accent: #6039d4;
+  --sl-color-accent-high: #362179;
+}
+:lang(ko) :is(h1,h2,h3,p,li,.tagline) {word-break:keep-all; overflow-wrap:anywhere}
+h1, h2, .site-title {letter-spacing:-.035em}
+.sl-markdown-content table {font-size:.94rem}
+.sl-markdown-content :is(th,td) {vertical-align:top}
+main:has(.intro) .sl-container {max-width:72rem;margin-inline:auto}

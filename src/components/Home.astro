@@ -1,0 +1,39 @@
+---
+import Playground from './Playground.astro';
+const ko = Astro.currentLocale === 'ko';
+---
+<div class="intro">
+  <div class="pitch">
+    <div class="eyebrow">LANGBOARD / APP SDK</div>
+    <h1 id="_top" data-page-title>{ko?'보드에 작은 앱을 더하세요':'Build your first board app'}</h1>
+    <p>{ko?'이름을 바꾸고 실행하세요. 실제 패널 SDK로 인사를 만들고, 상태를 복원하고, 권한에 따라 달라지는 응답을 확인하세요.':'Change the name and press Run. Use the panel SDK to restore a greeting and see how a host handles a permission check.'}</p>
+    <a href="./guide/start/">{ko?'첫 패널 만들기':'Build Hello World'} →</a>
+  </div>
+  <div>
+    <Playground/>
+    <small>{ko?'연습용 호스트 · 입력값은 새로고침하면 지워집니다.':'Demo host · Refresh to clear the name.'}</small>
+  </div>
+</div>
+<nav aria-label={ko?'안내':'Guides'}>
+  {[
+    ['00', 'guide/lab', ko?'통합 앱 실험실':'Unified app lab', ko?'모의 카드로 데이터와 앱 간 호출 실습':'Simulate per-card data and app calls.'],
+    ['01', 'guide/session', ko?'세션 API':'Session API', ko?'상태 저장, 읽기 요청, 종료 처리':'Save state, request a page of data and clean up.'],
+    ['02', 'guide/connect', ko?'보드에 연결하기':'Connect a board', ko?'관리자 등록부터 보드별 동의 확인까지':'Check registration, consent and host compatibility.'],
+    ['03', 'design/app', ko?'플랫폼 설계안':'Platform design', ko?'단일 파일 앱, 데이터 모델, 폐쇄망 배포':'Explore proposed APIs, data ownership and offline updates.'],
+  ].map(([num,slug,title,body])=><a href={`./${slug}/`}><span>{num}</span><strong>{title} ↗</strong><p>{body}</p></a>)}
+</nav>
+<style>
+.intro{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(1rem,5vw,5rem);padding-block:clamp(1rem,7vh,5rem);background:radial-gradient(ellipse at 81% 52%,var(--sl-color-accent-low),transparent 50%)}
+.eyebrow,nav span{font:600 .8rem var(--sl-font-mono);letter-spacing:.12em;color:var(--sl-color-accent-high)}
+h1{margin-top:1rem;font-size:clamp(2.5rem,5.1vw,4.6rem);line-height:1.08;letter-spacing:-.055em;text-wrap:balance}
+.pitch p{font-size:1.13rem;max-width:44ch;margin:1.2rem 0 1.7rem}
+.pitch a{display:inline-block;padding:.75rem 1.25rem;border-radius:3rem;background:#6039d4;color:white;text-decoration:none;font-weight:600}
+.pitch a:hover{background:#724be0}
+small{display:block;margin:.8rem 1rem;font-size:.84rem}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+nav a{border-top:1px solid var(--sl-color-gray-5);margin:0;padding-block:1.3rem;text-decoration:none;color:inherit}
+nav a:hover{border-color:var(--sl-color-accent-high)}
+strong{display:block;color:var(--sl-color-text);font-size:1.25rem;letter-spacing:-.02em;margin:.5rem 0}
+nav p{font-size:.96rem;margin:0}
+@media(max-width:50rem){.intro,nav{grid-template-columns:1fr;gap:.65rem}nav a{padding:.75rem 0}}
+</style>

@@ -1,0 +1,19 @@
+---
+title: Unified app lab
+description: Experiment with the proposed API on two temporary cards.
+---
+import Lab from '../../../components/Lab.astro';
+import { Code } from '@astrojs/starlight/components';
+import source from '../../../../examples/hello/unified.ts?raw';
+
+:::caution[Design preview]
+This simulator implements just three proposed operations in memory. It has no server, identity checks or persistent storage. For the released panel interface used here, see [Hello World](../start/).
+:::
+
+Run the greeting on card A. Switch to B and run again. Switch back to see A’s data. Disable writes, edit the title and run. The stored greeting should stay unchanged. Turn the provider off to see what happens when no compatible app is installed.
+
+<Lab />
+
+<Code code={source} lang="ts" title="examples/hello/unified.ts · simulator" />
+
+The host resolves the current card, routes a capability to a provider and checks the write separately. A provider can receive the title only if policy allows it. A real client must also handle stale revisions and revoked access. Read about [ownership](../../design/data/) and [app calls](../../design/interop/).

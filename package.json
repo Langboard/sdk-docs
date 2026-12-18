@@ -1,0 +1,25 @@
+{
+  "name": "langboard-sdk-docs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "playwright test",
+    "verify": "astro build && node scripts/check-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.10",
+    "@astrojs/starlight": "0.43.3",
+    "@langboard/app-panel": "https://raw.githubusercontent.com/Langboard/langboard/dc8cc1d5e70cc451cc93d481ba2491fed0b59762/src/sdk/vendor/langboard-app-panel-0.2.7.tgz",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2"
+  }
+}

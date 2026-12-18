@@ -1,0 +1,19 @@
+---
+title: 통합 앱 실험실
+description: 임시 카드 두 장으로 통합 SDK 설계안을 체험합니다.
+---
+import Lab from '../../../../components/Lab.astro';
+import { Code } from '@astrojs/starlight/components';
+import source from '../../../../../examples/hello/unified.ts?raw';
+
+:::caution[설계 미리보기]
+아래 시뮬레이터는 제안된 연산 세 개만 메모리에서 흉내 냅니다. 실제 서버, 사용자 인증, 영구 저장은 없습니다. 현재 패널 API는 [Hello World](../start/)에서 실행하세요.
+:::
+
+카드 A에서 실행한 뒤 B로 바꿔 다시 실행하세요. A로 돌아가면 A의 데이터가 남아 있습니다. 쓰기 권한을 끄고 제목을 바꿔 실행하세요. 기존 인사말은 그대로 유지됩니다. 인사 앱을 끄면 호환되는 앱이 없을 때의 동작을 확인할 수 있습니다.
+
+<Lab />
+
+<Code code={source} lang="ts" title="examples/hello/unified.ts · 시뮬레이터" />
+
+호스트는 현재 카드를 찾고 호출할 앱을 선택한 뒤 쓰기 권한을 별도로 확인합니다. 정책이 허용한 경우에만 제목을 전달합니다. 실제 구현에서는 리비전 충돌과 권한 회수도 처리해야 합니다. [데이터 소유권](../../design/data/)과 [앱 간 호출](../../design/interop/)을 참고하세요.

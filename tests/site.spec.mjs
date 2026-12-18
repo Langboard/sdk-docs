@@ -1,0 +1,52 @@
+import {test, expect} from '@playwright/test';
+
+for (const ko of [false, true]) {
+  const lang = ko ? 'ko/' : '';
+  test(lang + 'Hello World, denied and allowed reads, restore, reset', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    if (ko) await page.setViewportSize({width: 375, height: 820});
+    await page.goto('./' + lang);
+    await expect(page.locator('h1')).toHaveCount(1);
+    const panel = page.frameLocator('iframe');
+    await expect(panel.locator('output')).toHaveText('Hello, World!');
+    await panel.locator('input').fill('Ada');
+    await panel.locator('button').first().click();
+    await expect(page.locator('.lab [role=status]')).toHaveText(ko?'이 탭에 저장됨':'Saved in this tab');
+    await page.locator('.reopen').click();
+    await expect(page.locator('.lab [role=status]')).toHaveText(ko?'복원됨':'Restored');
+    await expect(panel.locator('output')).toHaveText('Hello, Ada!');
+    await panel.locator('button').last().click();
+    await expect(panel.locator('small')).toHaveText(ko?'읽기 불가':'Read unavailable');
+    await page.locator('.lab input').check();
+    await panel.locator('button').last().click();
+    await expect(panel.locator('small')).toContainText('2');
+    await page.locator('.clear').click();
+    await expect(panel.locator('output')).toHaveText('Hello, World!');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator('.pitch a').click();
+    await expect(panel.locator('output')).toHaveText('Hello, World!');
+    await expect(page.locator('pre').first()).toContainText('npm ci');
+    expect(errors).toEqual([]);
+  });
+  test(lang + 'simulated isolation, denial and missing provider', async ({page}) => {
+    await page.goto('./'+lang+'guide/lab/');
+    const el = page.locator('.mock');
+    const run = () => el.locator('button').click();
+    await run();
+    await expect(el.locator('code')).toContainText('Hello, World!');
+    await el.locator('select').selectOption('B');
+    await expect(el.locator('code')).toContainText('{}');
+    await run();
+    await expect(el.locator('code')).toContainText('Hello, Ada!');
+    await el.locator('select').selectOption('A');
+    await el.locator('input[type=text]').fill('Lin');
+    await el.locator('input').last().uncheck();
+    await run();
+    await expect(el.locator('output')).toHaveText(ko?'쓰기 거부':'Write denied');
+    await expect(el.locator('code')).toContainText('Hello, World!');
+    await el.locator('input').nth(1).uncheck();
+    await run();
+    await expect(el.locator('output')).toHaveText(ko?'제공 앱 없음':'Provider unavailable');
+  });
+}

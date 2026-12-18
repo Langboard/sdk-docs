@@ -1,0 +1,93 @@
+---
+import { build } from 'esbuild';
+const ko = Astro.currentLocale === 'ko';
+const { outputFiles } = await build({
+  entryPoints: ['examples/hello/app.ts'], bundle: true, write: false,
+  minify: true, format: 'iife', globalName: 'Hello',
+});
+const panel = `<!doctype html><html lang="${ko ? 'ko' : 'en'}"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#211740}
+form{display:flex;flex-wrap:wrap;gap:8px;padding:4px}
+label{font-size:14px;width:100%}
+output{display:block;width:100%;font-weight:700;font-size:1.5rem;overflow-wrap:anywhere;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+input,button{font:inherit;border-radius:8px;padding:.6rem}
+input{flex:1;min-width:4em;width:6em;color:inherit;border:1px solid #afa5ce}
+button{background:#6039d4;color:white;border:0;cursor:pointer}
+button[type=button]{background:#e5dcff;color:#39266a;font-size:14px}
+.row{width:100%;display:flex;align-items:center;gap:.6rem}
+</style>
+<form>
+<output aria-live="polite">…</output>
+<label for="name">${ko?'이름':'Name'}</label>
+<input id="name" maxlength="36" autocomplete="off">
+<button>${ko?'실행':'Run'}</button>
+<div class="row"><button type="button">${ko?'리소스 읽기':'Read resources'}</button><small aria-live="polite"></small></div>
+</form>
+<script>${outputFiles[0].text.replaceAll('</script', '<\\/script')}
+Hello.start(__EXACT_HOST_ORIGIN__,document.querySelector('form'))
+</scr` + 'ipt></html>';
+---
+<section class="lab" data-panel={panel} data-ko={ko?'yes':'no'}>
+  <div class="bar"><strong>app.ts · Panel SDK 0.2.7</strong><span role="status" aria-live="polite"></span></div>
+  <div class="slot"></div>
+  <label><input type="checkbox" /> {ko?'모의 리소스 읽기 허용':'Allow demo resource reads'}</label>
+  <button class="reopen" disabled>{ko?'패널 다시 열기':'Reopen panel'}</button>
+  <button class="clear">{ko?'초기화':'Reset'}</button>
+</section>
+<script>
+  import { createPanelHost, type PanelState } from '@langboard/app-panel';
+  for (const lab of document.querySelectorAll<HTMLElement>('.lab')) {
+    const ko = lab.dataset.ko === 'yes';
+    const status = lab.querySelector<HTMLElement>('[role=status]')!;
+    const reopen = lab.querySelector<HTMLButtonElement>('.reopen')!;
+    const slot = lab.querySelector<HTMLElement>('.slot')!;
+    let state: PanelState | null = null;
+    let dispose: (() => void) | undefined;
+    function show() {
+      dispose?.();
+      reopen.disabled = true;
+      status.textContent = ko ? '연결 중' : 'Connecting';
+      const frame = document.createElement('iframe');
+      frame.title = ko ? '인사 패널' : 'Hello panel';
+      frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+      frame.referrerPolicy = 'no-referrer';
+      frame.onload = () => {
+        if (!frame.isConnected) return;
+        dispose = createPanelHost({
+          frame, state,
+          context: { project_uid: 'demo', app_key: 'hello', app_version: '1', language: ko?'ko':'en' },
+          onRequest(operation) {
+            if (operation !== 'resources.list' || !lab.querySelector('input')!.checked) {
+              throw new Error('Read not granted');
+            }
+            return {items: [{id: 'one'}, {id: 'two'}], next_cursor: null};
+          },
+          onReady() {
+            status.textContent = state ? (ko?'복원됨':'Restored') : (ko?'준비됨':'Ready');
+            reopen.disabled = false;
+          },
+          onState(next) { state = next; status.textContent = ko?'이 탭에 저장됨':'Saved in this tab'; },
+          onError() { status.textContent = ko?'초기화로 재시도':'Reset to retry'; },
+        });
+      };
+      frame.srcdoc = lab.dataset.panel!.replace("__EXACT_HOST_ORIGIN__", JSON.stringify(location.origin));
+      slot.replaceChildren(frame);
+    }
+    reopen.onclick = show;
+    lab.querySelector('button.clear')!.addEventListener('click', () => { state = null; lab.querySelector('input')!.checked = false; show(); });
+    window.addEventListener('pagehide', () => dispose?.());
+    window.addEventListener('pageshow', e => { if (e.persisted) show(); });
+    show();
+  }
+</script>
+<style>
+.lab{border:1px solid var(--sl-color-gray-5);padding:1rem;border-radius:1rem;background:var(--sl-color-bg-nav)}
+.bar{display:flex;align-items:center;justify-content:space-between;font-size:.9rem;gap:.5rem}
+.bar span{margin:0;color:var(--sl-color-accent-high)}
+.slot{margin:.8rem 0;background:#f6f4ff;border-radius:.65rem;padding:.7rem}
+.slot :global(iframe){width:100%;display:block;height:178px;border:0}
+.lab label{display:block;font-size:.9rem;margin:.7rem 0}.lab input{accent-color:#6039d4}.lab button{font:inherit;font-size:.9rem;padding:.4rem .9rem;border-radius:2rem;margin:0 .3rem 0 0;background:transparent;color:var(--sl-color-text);border:1px solid var(--sl-color-gray-4);cursor:pointer}
+.lab button:hover{background:var(--sl-color-accent-low)}
+@media(max-width:420px){.slot :global(iframe){height:190px}}
+</style>

@@ -1,0 +1,60 @@
+---
+title: Hello World with a panel
+description: Run the 0.2.7 panel client in an isolated frame and change your first app.
+---
+import { Code } from '@astrojs/starlight/components';
+import Playground from '../../../components/Playground.astro';
+import source from '../../../../examples/hello/app.ts?raw';
+
+## Run it here
+
+1. Replace **World** with **Ada** and press **Run**. Look for **Hello, Ada!**
+2. Wait for **Saved in this tab**. Choose **Reopen panel**. A new frame receives the previous name.
+3. Choose **Read resources**. The demo host initially refuses the request. Enable **Allow demo resource reads** and try again. You should see **2 resources**.
+4. **Reset** clears the name and revokes the demo permission.
+
+<Playground />
+
+This example uses the actual 0.2.7 panel client and host bridge. The host supplies fictional resources. Your input stays in memory until refresh. No account, credentials or live board are involved.
+
+## Change the example locally
+
+Install Node.js 24, Git and npm. The lockfile pins the [public package archive](https://github.com/Langboard/langboard/tree/dc8cc1d5e70cc451cc93d481ba2491fed0b59762/src/sdk/vendor).
+
+```sh
+git clone https://github.com/Langboard/sdk-docs.git
+cd sdk-docs
+npm ci
+npm run dev
+```
+
+Open the local server at `/sdk-docs/guide/start/`. Change **Hello** to **Welcome** in the file below. Restart the dev server and reload. The listing and the live panel use the same source.
+
+<Code code={source} lang="ts" title="examples/hello/app.ts" />
+
+## Use your own host
+
+Copy this module into your browser project. Install the pinned panel package and bundle the module for the browser.
+
+```sh
+npm install --save-exact https://raw.githubusercontent.com/Langboard/langboard/dc8cc1d5e70cc451cc93d481ba2491fed0b59762/src/sdk/vendor/langboard-app-panel-0.2.7.tgz
+```
+
+```html
+<form>
+  <output></output>
+  <label>Name <input maxlength="36"></label>
+  <button>Run</button>
+  <button type="button">Read resources</button>
+  <small></small>
+</form>
+<script type="module">
+  import { start } from './app.js';
+  start('https://board.example', document.querySelector('form'))
+    .catch(() => document.body.textContent = 'Open the panel from Langboard.');
+</script>
+```
+
+Replace the example origin with the exact trusted board origin, including a non-default port when needed. Omit paths and the trailing slash. A standalone tab has no parent to send the handshake. Inspect the [demo host](https://github.com/Langboard/sdk-docs/blob/main/src/components/Playground.astro) or [connect to a board](../connect/).
+
+**Next** · Explore the [session API](../session/) or try [the unified app simulator](../lab/).

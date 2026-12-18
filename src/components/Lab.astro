@@ -1,0 +1,53 @@
+---
+const ko = Astro.currentLocale === 'ko';
+---
+<section class="mock" data-ko={ko?'yes':'no'}>
+  <label>{ko?'카드':'Card'} <select><option>A</option><option>B</option></select></label>
+  <label>{ko?'제목':'Title'} <input type="text" maxlength="40" value="World" /></label>
+  <label><input type="checkbox" checked /> {ko?'인사 앱 사용':'Enable greeting provider'}</label>
+  <label><input type="checkbox" checked /> {ko?'앱 데이터 쓰기 허용':'Allow app data writes'}</label>
+  <button>{ko?'실행':'Run'}</button>
+  <output aria-live="polite"></output>
+  <code></code>
+</section>
+<script>
+  import { run } from '../../examples/hello/unified';
+  for (const el of document.querySelectorAll<HTMLElement>('.mock')) {
+    const ko = el.dataset.ko === 'yes';
+    const select = el.querySelector('select')!;
+    const [field, provider, write] = el.querySelectorAll('input');
+    const result = el.querySelector('output')!;
+    const rows = ['World', 'Ada'].map(title => ({title, data: {} as Record<string,string>}));
+    const current = () => rows[select.selectedIndex];
+    const render = () => { el.querySelector('code')!.textContent = 'pluginData = ' + JSON.stringify(current().data); };
+    field.oninput = () => { current().title = field.value; };
+    select.onchange = () => { field.value = current().title; result.value = ''; render(); };
+    el.querySelector('button')!.onclick = async () => {
+      const row = current();
+      try {
+        result.value = await run({
+          cards: {current: () => ({title:row.title, pluginData: {
+            set(key:string,value:string) {
+              if (!write.checked) throw Error(ko?'쓰기 거부':'Write denied');
+              row.data[key] = value;
+            },
+          }})},
+          invoke(operation:string, {name}:{name:string}) {
+            if (operation !== 'text.greet' || !provider.checked) throw Error(ko?'제공 앱 없음':'Provider unavailable');
+            return 'Hello, ' + name + '!';
+          }
+        });
+      } catch (error) { result.value = (error as Error).message; }
+      render();
+    };
+    render();
+  }
+</script>
+<style>
+.mock{display:grid;gap:.7rem;background:var(--sl-color-bg-nav);border:1px solid var(--sl-color-gray-5);padding:1rem;border-radius:1rem}
+.mock>*{margin:0}
+.mock :is(button,input,select){font:inherit;padding:.4rem;border-radius:.35rem;max-width:100%}
+.mock button{background:#6039d4;color:white;border:0;cursor:pointer}
+.mock output{font-weight:bold}
+.mock :is(code,output){overflow-wrap:anywhere}
+</style>
