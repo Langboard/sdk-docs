@@ -1,0 +1,46 @@
+---
+title: Start with one app.ts
+description: Generate a manifest from the greeting app and check a host that lacks a required capability.
+---
+import ManifestLab from '../../../components/ManifestLab.astro';
+
+Your first contribution to the [architecture](../architecture/) is one module, `app.ts`. Keep the app ID, SDK levels, entry point and operations that cannot be inferred in one place. You can start without a panel or an app server.
+
+## A greeting and its manifest
+
+The [unified app lab](../../guide/lab/) runs this exact file. The site build derives both the displayed source and the manifest from it. The app sends a card title to a greeting provider and stores the result in its private card namespace. The host must authorize disclosure of the title before routing it.
+
+<ManifestLab />
+
+Turn off `text.greet`. Missing host support blocks activation. Turn it back on. The app still needs an available provider and permission to write. Disable **Allow app data writes** in the lab to see the second check.
+
+## Keep one source of truth
+
+1. **Declare.** Pass a stable ID, `sdk.min`, `sdk.target` and `run` to `defineApp`. Changing the ID can break links to existing storage. The minimum level cannot exceed the target.
+2. **Analyze.** At build time, `inferCapabilities(sourceText)` from `@langboard/app/infer` inspects direct calls without executing the source. Here it infers `cards.read` from `ctx.cards.current()` and `text.greet` from the string literal in `ctx.invoke`.
+3. **Specify the rest.** This example declares data reads and writes explicitly. Declare calls through aliases or dynamic names yourself. Put optional operations in `optional` and capabilities you offer in `provides`, with versions. One operation cannot be both required and optional.
+4. **Compile.** `compileManifest(app, inferred)` combines the two inputs. Edit the source and regenerate the output. The design calls for shared types, validators and reference documentation from the same schema. The alpha does not generate every business schema for you.
+5. **Activate.** The host runs `checkCompatibility` and supplies identity, policy, storage and providers to `activateApp`. Use `ctx.supports(name)` to check availability. Each operation still needs authorization.
+
+## Add only what you need
+
+| Goal | Next step |
+| --- | --- |
+| Show a greeting | Return a string from `run` for the host to render. Remove storage, provider calls and the corresponding requirements. |
+| Edit and restore a draft | Add a [panel](../../guide/start/) with a small session state. |
+| Reuse an internal tool | Look for a [public capability](../interop/) first. Check [connection boundaries](../connections/) for upstream services. |
+| Run after everyone closes the app | Use an [organization job](../automation/). Browser timers stop with the client. |
+
+## Build a small internal tool
+
+Copy the source above into a new `app.ts` in your offline kit. If you use a coding assistant, supply the installed SDK types and example and try this prompt.
+
+> Return a string with “Needs review” before the current card title. Use “Untitled” for an empty title. Keep everything in app.ts. Leave the card unchanged and omit storage, external calls and panels.
+
+Give the new app a distinct ID. Check that only `cards.read` remains in the generated requirements. Try a card with a title and one without. Revoke read access and verify that no title is disclosed. Keep the original greeting app alongside the new command. The lab’s provider and storage tests depend on the greeting example.
+
+## Change it locally
+
+In the [example repository](https://github.com/Langboard/sdk-docs), run `npm ci` and `npm run dev` with Node.js 24. Change the fallback name in `examples/hello/unified.ts` and run with an empty title. Run `npm run verify` to check types, generate the site and verify links. See [offline preparation](../releases/) for a disconnected environment.
+
+The existing `examples/hello/app.ts` is a separate entry point for panel SDK 0.2.7. Keep its session code and extract shared business logic for reuse by a unified command. Compatibility adapters must preserve the original version and permissions. The two session objects are not interchangeable.

@@ -41,3 +41,5 @@ Run this code in the host. Supply the signed-in user's existing card subscriptio
 Call `panel.dispose()` on close to release the subscription and clear the display. Bind again after a new grant. To offer desktop links, register version 1 of `native.openExternal` only on desktop and check user gestures and app permissions. This page does not open a live socket or invoke native operations.
 
 <Code code={live} lang="ts" title="examples/hello/live.ts" />
+
+See [SDK architecture](../../design/architecture/) for the boundary between this host and a connected service.

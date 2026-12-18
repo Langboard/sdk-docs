@@ -34,7 +34,7 @@ for (const ko of [false, true]) {
     await page.locator('.clear').click();
     await expect(panel.locator('output')).toHaveText('Hello, World!');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.locator('.pitch a').click();
+    await page.locator('.pitch a[href="./guide/start/"]').click();
     await expect(panel.locator('output')).toHaveText('Hello, World!');
     await expect(page.locator('pre').first()).toContainText('npm ci');
     expect(errors).toEqual([]);
@@ -102,5 +102,47 @@ for (const ko of [false, true]) {
     await expect(lab.locator('[data-disconnect]')).toBeDisabled();
     expect(await lab.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(requests).toEqual([]);
+  });
+}
+
+for (const ko of [false, true]) {
+  const lang = ko ? 'ko/' : '';
+  test(lang + 'architecture, capability negotiation and offline guides', async ({page}) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    if (ko) await page.setViewportSize({width: 375, height: 820});
+    await page.goto('./' + lang);
+    await page.locator('a.architecture').click();
+    await expect(page).toHaveURL(new RegExp('/' + lang + 'design/architecture/$'));
+    await expect(page.locator('figure.flow a')).toHaveCount(6);
+    await expect(page.locator('main')).toContainText('Tweezer');
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await fits();
+    await page.locator('figure.flow a[href="../app/"]').click();
+    const lab = page.locator('fieldset.compat');
+    const output = lab.locator('output');
+    const ok = ko ? '호환됨' : 'Compatible';
+    await expect(output).toContainText(ok);
+    const operations = ['cards.read','data.read','data.write','text.greet'];
+    await expect(lab.locator('input')).toHaveCount(operations.length);
+    for (const operation of operations) {
+      const toggle = lab.locator('input[name="' + operation + '"]');
+      await toggle.uncheck();
+      await expect(output).toContainText(operation);
+      await expect(output).toContainText(ko ? '활성화 차단' : 'Blocked');
+      await toggle.check();
+      await expect(output).toContainText(ok);
+    }
+    await fits();
+    for (const [slug, text] of Object.entries({
+      runtime:'openPanel', automation:'UTC', data:'sharedPluginData', interop:'ctx.invoke',
+      collaboration:'Phoenix', connections:'resources.list', releases:'records.json', migrations:'preflightRollback'
+    })) {
+      const response = await page.goto('./' + lang + 'design/' + slug + '/');
+      expect(response.ok()).toBe(true);
+      await expect(page.locator('main')).toContainText(text);
+      await fits();
+    }
+    expect(errors).toEqual([]);
   });
 }

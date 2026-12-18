@@ -17,7 +17,9 @@ export default defineConfig({
     customCss: ['./src/styles/site.css'],
     sidebar: [
       group('Build a panel · 0.2.7', '패널 만들기 · 0.2.7', 'guide/start', 'guide/session', 'guide/connect'),
-      group('Platform design', '플랫폼 설계', 'guide/lab', 'design/app', 'design/runtime', 'design/data', 'design/interop', 'design/releases', 'design/migrations'),
+      group('SDK architecture', 'SDK 아키텍처', 'design/architecture', 'design/app', 'guide/lab', 'design/runtime', 'design/automation'),
+      group('Data and integrations', '데이터와 연동', 'design/data', 'design/collaboration', 'design/interop', 'design/connections'),
+      group('Distribution and recovery', '배포와 복구', 'design/releases', 'design/migrations'),
     ],
   })],
 });

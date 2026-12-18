@@ -1,0 +1,47 @@
+---
+import { compileManifest } from '@langboard/app';
+import { inferCapabilities } from '@langboard/app/infer';
+import { Code } from '@astrojs/starlight/components';
+import app from '../../examples/hello/unified';
+import source from '../../examples/hello/unified.ts?raw';
+const ko = Astro.currentLocale === 'ko';
+const manifest = compileManifest(app, inferCapabilities(source));
+const json = JSON.stringify(manifest, null, 2);
+---
+<Code code={source} lang="ts" title="app.ts · examples/hello/unified.ts" />
+<details>
+  <summary>{ko?'빌드에서 생성한 매니페스트':'Manifest generated at build time'}</summary>
+  <Code code={json} lang="json" title="compileManifest" />
+</details>
+<fieldset class="compat" data-manifest={json} data-lang={ko?'ko':'en'}>
+  <legend>{ko?'호스트 호환성 확인':'Check host compatibility'}</legend>
+  <p>{ko?'호스트가 제공하는 기능을 바꿔 보세요. SDK가 위의 앱 선언을 다시 검사합니다.':'Toggle the capabilities advertised by the host. The SDK checks the definition above.'}</p>
+  {Object.entries(manifest.requires).map(([name,version]) =>
+    <label><input type="checkbox" name={name} checked /> <code>{name} v{version}</code></label>)}
+  <output aria-live="polite"></output>
+</fieldset>
+<script>
+  import { checkCompatibility } from '@langboard/app';
+  for (const form of document.querySelectorAll<HTMLFieldSetElement>('fieldset.compat')) {
+    const manifest = JSON.parse(form.dataset.manifest!);
+    const ko = form.dataset.lang === 'ko';
+    const render = () => {
+      const enabled = [...form.querySelectorAll<HTMLInputElement>('input:checked')];
+      const capabilities = Object.fromEntries(enabled.map(({name}) => [name, manifest.requires[name]]));
+      const { ok, missing } = checkCompatibility(manifest, { level: 1, capabilities });
+      form.querySelector('output')!.value = ok
+        ? (ko ? '호환됨 · 실행 시 권한 확인 필요' : 'Compatible · runtime permission checks still apply')
+        : (ko ? '활성화 차단 · 필요한 기능 ' : 'Blocked · missing ') + missing.join(', ');
+    };
+    form.addEventListener('change', render);
+    render();
+  }
+</script>
+<style>
+.compat{min-width:0;border:1px solid var(--sl-color-gray-5);border-radius:.75rem;padding:1rem}
+.compat legend{font-weight:700;padding-inline:.4rem}
+.compat p,.compat label{margin:0}
+.compat label{display:inline-flex;align-items:center;gap:.25rem;padding:.35rem .6rem .35rem 0;cursor:pointer}
+.compat input{width:1.1rem;height:1.1rem;accent-color:var(--sl-color-accent)}
+.compat output{display:block;color:var(--sl-color-accent-high);font-weight:600;overflow-wrap:anywhere}
+</style>
