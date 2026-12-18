@@ -14,7 +14,7 @@ description: "기능 이름으로 제공 앱을 찾거나 특정 앱을 명시�
 const image = await ctx.invoke("image.capture");
 
 // 특정 제공 앱을 요구합니다.
-await ctx.invoke("image.capture", { provider: "tweezer" });
+await ctx.invoke("image.capture", null, { provider: "tweezer" });
 ```
 
 ## 호출 처리 순서

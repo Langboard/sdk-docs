@@ -14,7 +14,7 @@ A receipt app can request an image from an installed capture provider. In a clos
 const image = await ctx.invoke("image.capture");
 
 // Require a specific installed provider.
-await ctx.invoke("image.capture", { provider: "tweezer" });
+await ctx.invoke("image.capture", null, { provider: "tweezer" });
 ```
 
 ## Resolve a call

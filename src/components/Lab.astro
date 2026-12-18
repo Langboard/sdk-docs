@@ -1,7 +1,13 @@
 ---
+import { inferCapabilities } from '@langboard/app/infer';
+import { compileManifest } from '@langboard/app';
+import source from '../../examples/hello/unified.ts?raw';
+import app from '../../examples/hello/unified';
+const inferred = inferCapabilities(source);
+const manifest = compileManifest(app, inferred);
 const ko = Astro.currentLocale === 'ko';
 ---
-<section class="mock" data-ko={ko?'yes':'no'}>
+<section class="sdk-lab" data-inferred={JSON.stringify(inferred)} data-ko={ko?'yes':'no'}>
   <label>{ko?'카드':'Card'} <select><option>A</option><option>B</option></select></label>
   <label>{ko?'제목':'Title'} <input type="text" maxlength="40" value="World" /></label>
   <label><input type="checkbox" checked /> {ko?'인사 앱 사용':'Enable greeting provider'}</label>
@@ -9,45 +15,50 @@ const ko = Astro.currentLocale === 'ko';
   <button>{ko?'실행':'Run'}</button>
   <output aria-live="polite"></output>
   <code></code>
+  <details><summary>{ko?'생성된 매니페스트':'Generated manifest'}</summary>
+    <pre>{JSON.stringify(manifest, null, 2)}</pre>
+  </details>
 </section>
 <script>
-  import { run } from '../../examples/hello/unified';
-  for (const el of document.querySelectorAll<HTMLElement>('.mock')) {
+  import { createLab } from '../../examples/hello/host';
+  for (const el of document.querySelectorAll<HTMLElement>('.sdk-lab')) {
     const ko = el.dataset.ko === 'yes';
+    const lab = createLab(JSON.parse(el.dataset.inferred!));
     const select = el.querySelector('select')!;
     const [field, provider, write] = el.querySelectorAll('input');
     const result = el.querySelector('output')!;
-    const rows = ['World', 'Ada'].map(title => ({title, data: {} as Record<string,string>}));
-    const current = () => rows[select.selectedIndex];
-    const render = () => { el.querySelector('code')!.textContent = 'pluginData = ' + JSON.stringify(current().data); };
-    field.oninput = () => { current().title = field.value; };
-    select.onchange = () => { field.value = current().title; result.value = ''; render(); };
-    el.querySelector('button')!.onclick = async () => {
-      const row = current();
-      try {
-        result.value = await run({
-          cards: {current: () => ({title:row.title, pluginData: {
-            set(key:string,value:string) {
-              if (!write.checked) throw Error(ko?'쓰기 거부':'Write denied');
-              row.data[key] = value;
-            },
-          }})},
-          invoke(operation:string, {name}:{name:string}) {
-            if (operation !== 'text.greet' || !provider.checked) throw Error(ko?'제공 앱 없음':'Provider unavailable');
-            return 'Hello, ' + name + '!';
-          }
-        });
-      } catch (error) { result.value = (error as Error).message; }
-      render();
+    const button = el.querySelector('button')!;
+    const titles = ['World', 'Ada'];
+    const render = async () => {
+      const id = select.value;
+      const row = await lab.read(id);
+      if (select.value === id) el.querySelector('code')!.textContent =
+        'pluginData = ' + JSON.stringify(row ? {greeting:row.value,revision:row.revision} : {});
     };
-    render();
+    field.oninput = () => { titles[select.selectedIndex] = field.value; };
+    select.onchange = () => { field.value = titles[select.selectedIndex]; result.value = ''; void render(); };
+    button.onclick = async () => {
+      select.disabled = button.disabled = true;
+      try {
+        const row = await lab.run({id:select.value, title:field.value}, provider.checked, write.checked, 1);
+        result.value = row.value;
+      } catch (error) {
+        const msg = (error as Error).message;
+        result.value = msg === 'Data access denied' ? (ko?'쓰기 거부':'Write denied')
+          : msg === 'No compatible provider' ? (ko?'제공 앱 없음':'Provider unavailable') : msg;
+      } finally {
+        select.disabled = button.disabled = false;
+        await render();
+      }
+    };
+    void render();
   }
 </script>
 <style>
-.mock{display:grid;gap:.7rem;background:var(--sl-color-bg-nav);border:1px solid var(--sl-color-gray-5);padding:1rem;border-radius:1rem}
-.mock>*{margin:0}
-.mock :is(button,input,select){font:inherit;padding:.4rem;border-radius:.35rem;max-width:100%}
-.mock button{background:#6039d4;color:white;border:0;cursor:pointer}
-.mock output{font-weight:bold}
-.mock :is(code,output){overflow-wrap:anywhere}
+.sdk-lab{display:grid;gap:.7rem;background:var(--sl-color-bg-nav);border:1px solid var(--sl-color-gray-5);padding:1rem;border-radius:1rem}
+.sdk-lab>*{margin:0}
+.sdk-lab :is(button,input,select){font:inherit;padding:.4rem;border-radius:.35rem;max-width:100%}
+.sdk-lab button{background:#6039d4;color:white;border:0;cursor:pointer}
+.sdk-lab output{font-weight:bold}
+.sdk-lab :is(code,output){overflow-wrap:anywhere}
 </style>

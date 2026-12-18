@@ -26,7 +26,7 @@ Use the same namespaces on cards, boards and other supported objects. Keep refer
 
 Use an atomic operation for a counter. For a replacement, include the revision read earlier. If a second writer wins, fetch the latest value and resolve the conflict. For rich collaborative editing, reuse the existing collaboration engine.
 
-The socket carries scoped change notifications. Recheck access and reload after a revision gap. Drop cached data and subscriptions on revocation. [Try the two-card simulator](../../guide/lab/).
+The socket carries scoped change notifications. Recheck access and reload after a revision gap. Drop cached data and subscriptions on revocation. [Try the two-card SDK lab](../../guide/lab/).
 
 ## Live or pinned?
 
