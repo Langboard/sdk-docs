@@ -3,6 +3,7 @@ title: Unified app lab
 description: Run the SDK on two temporary cards.
 ---
 import Lab from '../../../components/Lab.astro';
+import WatchLab from '../../../components/WatchLab.astro';
 import { Code } from '@astrojs/starlight/components';
 import source from '../../../../examples/hello/unified.ts?raw';
 import live from '../../../../examples/hello/live.ts?raw';
@@ -22,6 +23,16 @@ The host resolves the current card, routes a capability to a provider and checks
 ## Host and app boundaries
 
 Run twice on one card to increment its revision. Denying a write preserves the previous value and revision. Expand the generated manifest to see the inferred `cards.read` and `text.greet` requirements. The [host code](https://github.com/Langboard/sdk-docs/blob/main/examples/hello/host.ts) supplies sample cards and policy to the SDK. Try the [panel example](../start/) next.
+
+## Watch a card
+
+This panel runs the SDK’s `watchCardData` on a separate sample card. The host simulates permissions and notifications in your browser without making network requests.
+
+1. Choose **Grant access**, then **Change greeting**. The notification carries no greeting, so the panel reads the card again.
+2. Choose **Disconnect**. The host clears the greeting immediately. Choose **Reconnect**. Access expired during the outage, so the read count stays the same.
+3. Choose **Grant again** to start a new subscription. The panel reads the same revision again. Choose **Close panel** to unsubscribe.
+
+<WatchLab />
 
 ## Connect a host
 

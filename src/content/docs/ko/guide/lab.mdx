@@ -3,6 +3,7 @@ title: 통합 앱 실험실
 description: 임시 카드 두 장으로 통합 SDK를 체험합니다.
 ---
 import Lab from '../../../../components/Lab.astro';
+import WatchLab from '../../../../components/WatchLab.astro';
 import { Code } from '@astrojs/starlight/components';
 import source from '../../../../../examples/hello/unified.ts?raw';
 import live from '../../../../../examples/hello/live.ts?raw';
@@ -22,6 +23,16 @@ import live from '../../../../../examples/hello/live.ts?raw';
 ## 호스트와 앱의 경계
 
 같은 카드에서 두 번 실행하면 리비전이 증가합니다. 쓰기를 거부하면 저장된 값과 리비전이 유지됩니다. 생성된 매니페스트를 열어 자동 추론한 `cards.read`와 `text.greet`를 확인하세요. [호스트 코드](https://github.com/Langboard/sdk-docs/blob/main/examples/hello/host.ts)는 SDK에 샘플 카드와 허용 정책을 전달합니다. [패널 예제](../start/)도 실행해 보세요.
+
+## 카드 변경 구독하기
+
+아래 패널은 별도의 예제 카드로 SDK의 `watchCardData`를 실행합니다. 호스트가 브라우저 안에서 권한과 변경 알림을 시뮬레이션합니다. 네트워크 요청은 보내지 않습니다.
+
+1. **읽기 허용**을 누르고 **인사말 변경**을 누르세요. 알림에는 인사말이 없으므로 패널이 다시 조회합니다.
+2. **연결 끊기**를 누르면 호스트가 인사말을 즉시 지웁니다. **다시 연결**을 누르면 권한이 만료돼 조회 횟수가 늘지 않습니다.
+3. **읽기 다시 허용**으로 새 구독을 시작하세요. 같은 리비전을 다시 읽습니다. **패널 닫기**로 구독을 끝내세요.
+
+<WatchLab />
 
 ## 실제 호스트에 연결하기
 
