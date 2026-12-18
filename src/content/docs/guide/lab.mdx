@@ -5,9 +5,10 @@ description: Run the SDK on two temporary cards.
 import Lab from '../../../components/Lab.astro';
 import { Code } from '@astrojs/starlight/components';
 import source from '../../../../examples/hello/unified.ts?raw';
+import live from '../../../../examples/hello/live.ts?raw';
 
 :::note[SDK alpha · local host]
-The installed `@langboard/app` 0.1.0-alpha.1 package handles manifest analysis, routing, permissions and revision checks. The page supplies two sample cards and a local policy. Refreshing discards the data. No board server is connected.
+The installed `@langboard/app` 0.1.0-alpha.2 package handles manifest analysis, routing, permissions and revision checks. The page supplies two sample cards and a local policy. Refreshing discards the data. No board server is connected.
 :::
 
 Run the greeting on card A. Switch to B and run again. Switch back to see A’s data. Disable writes, edit the title and run. The stored greeting should stay unchanged. Turn the provider off to see what happens when no compatible app is installed.
@@ -21,3 +22,11 @@ The host resolves the current card, routes a capability to a provider and checks
 ## Host and app boundaries
 
 Run twice on one card to increment its revision. Denying a write preserves the previous value and revision. Expand the generated manifest to see the inferred `cards.read` and `text.greet` requirements. The [host code](https://github.com/Langboard/sdk-docs/blob/main/examples/hello/host.ts) supplies sample cards and policy to the SDK. Try the [panel example](../start/) next.
+
+## Connect a host
+
+Run this code in the host. Supply the signed-in user's existing card subscription as `subscribe`. Call its reconnect callback after successful resubscription. The change event has no card contents. Supply `read` to fetch the app's namespace from the server and `authorize` to check current user and app access. Keep credentials in the host.
+
+Call `panel.dispose()` on close to release the subscription and clear the display. Bind again after a new grant. To offer desktop links, register version 1 of `native.openExternal` only on desktop and check user gestures and app permissions. This page does not open a live socket or invoke native operations.
+
+<Code code={live} lang="ts" title="examples/hello/live.ts" />
