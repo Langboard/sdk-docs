@@ -1,0 +1,87 @@
+---
+const ko = Astro.currentLocale === 'ko';
+---
+<section class="watch-lab" data-lang={ko ? 'ko' : 'en'} aria-label={ko ? '카드 구독 실습' : 'Card subscription lab'}>
+  <div class="bar">
+    <strong>{ko ? '인사말 패널' : 'Greeting panel'}</strong>
+    <span>{ko ? '로컬 실습' : 'Local demo'}</span>
+  </div>
+  <div class="preview">
+    <output aria-label={ko ? '인사말' : 'Greeting'}></output>
+    <div class="metrics">
+      <span>{ko ? '조회 횟수' : 'Reads'} <b data-reads>0</b></span>
+      <span>{ko ? '리비전' : 'Revision'} <b data-revision>—</b></span>
+    </div>
+  </div>
+  <p role="status" aria-live="polite"></p>
+  <div class="actions">
+    <button type="button" data-next>{ko ? '읽기 허용' : 'Grant access'}</button>
+    <button type="button" data-disconnect disabled>{ko ? '연결 끊기' : 'Disconnect'}</button>
+    <button type="button" data-close disabled>{ko ? '패널 닫기' : 'Close panel'}</button>
+  </div>
+</section>
+
+<script>
+  import { createWatchLab } from '../../examples/hello/watch';
+
+  for (const el of document.querySelectorAll<HTMLElement>('.watch-lab')) {
+    const ko = el.dataset.lang === 'ko';
+    const next = el.querySelector<HTMLButtonElement>('[data-next]')!;
+    const disconnect = el.querySelector<HTMLButtonElement>('[data-disconnect]')!;
+    const close = el.querySelector<HTMLButtonElement>('[data-close]')!;
+    const messages = ko ? {
+      ready: '읽기를 허용하면 구독을 시작합니다.',
+      watching: '구독 중입니다. 변경 알림이 오면 인사말을 다시 읽습니다.',
+      offline: '연결이 끊겨 인사말을 지웠습니다. 그사이 읽기 권한이 만료됐습니다.',
+      denied: '재연결 시 읽기가 거부돼 구독을 해제했습니다. 조회 횟수는 그대로입니다.',
+      closed: '패널을 닫고 구독과 화면 값을 지웠습니다.',
+    } : {
+      ready: 'Grant read access to start watching this card.',
+      watching: 'Watching this card. Each change notification triggers a fresh read.',
+      offline: 'Disconnected. The host cleared the greeting. Read access expired while offline.',
+      denied: 'Read denied on reconnect. The SDK unsubscribed without another read.',
+      closed: 'Panel closed. The subscription and greeting are cleared.',
+    };
+    const names = ko ? ['안녕하세요, 지우님!', '안녕하세요, 하늘님!'] : ['Hello, Ada!', 'Hello, Lin!'];
+    const lab = createWatchLab(el.querySelector('output')!, names, (state, reads, revision) => {
+      el.dataset.state = state;
+      el.querySelector('[data-reads]')!.textContent = String(reads);
+      el.querySelector('[data-revision]')!.textContent = String(revision ?? '—');
+      el.querySelector('[role=status]')!.textContent = messages[state];
+      next.textContent = state === 'watching' ? (ko ? '인사말 변경' : 'Change greeting')
+        : state === 'offline' ? (ko ? '다시 연결' : 'Reconnect')
+        : state === 'denied' ? (ko ? '읽기 다시 허용' : 'Grant again')
+        : (ko ? '읽기 허용' : 'Grant access');
+      disconnect.disabled = state !== 'watching';
+      close.disabled = state === 'ready' || state === 'closed';
+    });
+    next.onclick = () => {
+      if (el.dataset.state === 'watching') lab.change();
+      else if (el.dataset.state === 'offline') lab.reconnect();
+      else lab.grant();
+    };
+    disconnect.onclick = () => { lab.disconnect(); next.focus(); };
+    close.onclick = () => { lab.close(); next.focus(); };
+    window.addEventListener('pagehide', lab.close);
+  }
+</script>
+
+<style>
+  .watch-lab{display:grid;gap:.8rem;background:var(--sl-color-bg-nav);border:1px solid var(--sl-color-gray-5);padding:1rem;border-radius:1rem}
+  .watch-lab :is(div,p,span,button,strong,output,b){margin:0}
+  .bar,.actions,.metrics{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+  .bar{justify-content:space-between}
+  .bar span,.metrics{font-size:.85rem}
+  .preview{padding:1rem;border-radius:.6rem;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high)}
+  output{display:block;font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}
+  output:empty::before{content:'—'}
+  .metrics{gap:1.2rem;font-variant-numeric:tabular-nums}
+  .watch-lab b{margin-inline-start:.3rem}
+  p{font-size:.95rem;word-break:keep-all;overflow-wrap:anywhere}
+  button{font:inherit;font-size:.9rem;font-weight:600;min-height:2.75rem;padding:.5rem .9rem;border-radius:.5rem;border:1px solid var(--sl-color-gray-4);background:transparent;color:var(--sl-color-text);cursor:pointer}
+  button:hover:enabled{background:var(--sl-color-accent-low)}
+  button[data-next]{background:#6039d4;border-color:transparent;color:white}
+  button[data-next]:hover{background:#4f2abf}
+  button:disabled{opacity:.55;cursor:default}
+  button:focus-visible{outline:2px solid var(--sl-color-accent);outline-offset:3px}
+</style>

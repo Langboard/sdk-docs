@@ -67,4 +67,40 @@ for (const ko of [false, true]) {
     await run();
     await expect(el.locator('output')).toHaveText(ko?'제공 앱 없음':'Provider unavailable');
   });
+
+  test(lang + 'watchCardData clears on disconnect, checks access and rebinds', async ({page}) => {
+    if (ko) await page.setViewportSize({width: 375, height: 820});
+    await page.goto('./' + lang + 'guide/lab/');
+    const lab = page.locator('.watch-lab');
+    const click = name => lab.getByRole('button', {name, exact: true}).click();
+    const view = async (greeting, reads, revision) => {
+      await expect(lab.locator('output')).toHaveText(greeting);
+      await expect(lab.locator('[data-reads]')).toHaveText(String(reads));
+      await expect(lab.locator('[data-revision]')).toHaveText(String(revision));
+    };
+    const requests = [];
+    page.on('request', request => {
+      if (['fetch', 'xhr'].includes(request.resourceType())) requests.push(request.url());
+    });
+    page.on('websocket', socket => requests.push(socket.url()));
+    await view('', 0, '—');
+    await click(ko ? '읽기 허용' : 'Grant access');
+    await view(ko ? '안녕하세요, 지우님!' : 'Hello, Ada!', 1, 1);
+    await click(ko ? '인사말 변경' : 'Change greeting');
+    const latest = ko ? '안녕하세요, 하늘님!' : 'Hello, Lin!';
+    await view(latest, 2, 2);
+    await click(ko ? '연결 끊기' : 'Disconnect');
+    await view('', 2, '—');
+    await click(ko ? '다시 연결' : 'Reconnect');
+    await expect(lab.locator('[role=status]')).toContainText(ko ? '읽기가 거부' : 'Read denied');
+    await view('', 2, '—');
+    await click(ko ? '읽기 다시 허용' : 'Grant again');
+    await view(latest, 3, 2);
+    await click(ko ? '패널 닫기' : 'Close panel');
+    await view('', 3, '—');
+    await expect(lab.locator('[data-close]')).toBeDisabled();
+    await expect(lab.locator('[data-disconnect]')).toBeDisabled();
+    expect(await lab.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(requests).toEqual([]);
+  });
 }
